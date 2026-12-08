@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><title>HubPulse PRD</title><style>@page { size: A4; margin: 13mm 15mm; }
+body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9.6pt; line-height: 1.36; color:#1a1a1a; }
+h1 { font-size: 15pt; margin: 0 0 3px; } h2 { font-size: 10.8pt; margin: 9px 0 3px; border-bottom: 1px solid #ccc; padding-bottom:1px }
+p { margin: 3px 0; } ul,ol { margin: 2px 0; padding-left: 17px; } li { margin: 1px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 3px 0; }
+th, td { border: 0.6pt solid #bbb; padding: 2px 5px; text-align: left; } th { background: #f1f1f1; }</style></head><body><h1 id="prd-demand-shaped-pro-rosters-for-a-10-minute-hub">PRD:
+Demand-shaped Pro rosters for a 10-minute hub</h1>
+<p><strong>Status:</strong> draft v1 · <strong>Evidence:</strong>
+simulation only (HubPulse), to be confirmed by a one-hub pilot</p>
+<h2 id="problem">Problem</h2>
+<p>Households expect a Pro at the door within 10 minutes, but hubs run
+two fixed 8-hour shifts (07-15, 14-22), so the afternoon lull is staffed
+like the peaks. In the simulated hub, only <strong>51% of 08-11 bookings
+are on time</strong> (69% at 18-21, 91% mid-afternoon), and <strong>15%
+of app sessions are lost</strong> because the quoted ETA is too long or
+no Pro is free.</p>
+<h2 id="users">Users</h2>
+<p><strong>Household:</strong> wants help now; leaves if the ETA is
+long. <strong>Pro:</strong> wants predictable hours and steady income,
+and can refuse patterns that don’t suit them. <strong>Hub ops
+lead:</strong> publishes the roster weekly; needs it simple to run.</p>
+<h2 id="goal-and-metrics">Goal and metrics</h2>
+<ul>
+<li><strong>Primary:</strong> on-time rate (Pro at the door within 10
+minutes) at the <strong>same paid Pro-hours</strong> (240 a day).</li>
+<li><strong>Secondary:</strong> conversion (sessions to bookings),
+on-time visits per day, p90 wait, GMV per day.</li>
+<li><strong>Guardrails:</strong> no extra paid hours; no unpaid
+overtime; no split shifts; at most 6 shift types a day; repeat rate does
+not fall.</li>
+</ul>
+<h2 id="proposal">Proposal</h2>
+<p>Every week, build the roster from the last two weeks of
+<strong>session logs</strong>. Logs include sessions that never booked,
+so the forecast sees real demand, not just what got served. A CP-SAT
+optimiser picks headcounts across 8-hour and 4-hour shifts. Its goal is
+the most on-time bookings expected from an Erlang-B model of the
+forecast, without changing paid hours.</p>
+<p>Example weekday roster: 07-15: 11, 08-12: 11, 14-22: 9, 17-21: 4,
+18-22: 4, 07-11: 1. <strong>Non-goals:</strong> dynamic pricing, new
+hubs, moving Pros between hubs, changing pay rates.</p>
+<h2 id="evidence-simulated">Evidence (simulated)</h2>
+<p>30 held-out fortnights; both options replay the same households and
+clicks (paired).</p>
+<table>
+<colgroup><col style="width:22%"/><col style="width:15%"/><col style="width:15%"/><col style="width:48%"/></colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Current rule</th>
+<th>Proposed</th>
+<th>Change (95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>On-time rate</td>
+<td>71.0%</td>
+<td>80.1%</td>
+<td>+9.1 pts (+8.4 to +9.9), better in 30/30</td>
+</tr>
+<tr class="even">
+<td>On-time visits / day</td>
+<td>93.2</td>
+<td>112.8</td>
+<td>+19.6 (+21%)</td>
+</tr>
+<tr class="odd">
+<td>Conversion</td>
+<td>64.0%</td>
+<td>68.6%</td>
+<td>+4.6 pts</td>
+</tr>
+<tr class="even">
+<td>p90 wait</td>
+<td>17.4 min</td>
+<td>12.8 min</td>
+<td>-4.7 min</td>
+</tr>
+<tr class="odd">
+<td>GMV / day</td>
+<td>Rs 34,261</td>
+<td>Rs 36,688</td>
+<td>+Rs 2,428 (+7.1%)</td>
+</tr>
+<tr class="even">
+<td>Repeat rate</td>
+<td>34.6%</td>
+<td>34.1%</td>
+<td>no clear change (-2.0 to +0.8 pts)</td>
+</tr>
+</tbody>
+</table>
+<p>A spreadsheet split of the two existing shifts adds only +0.9 pts.
+Split shifts (morning plus evening) add nothing more and leave Pros an
+unpaid midday gap, so they are out of scope.</p>
+<h2 id="trade-offs-and-risks">Trade-offs and risks</h2>
+<ul>
+<li><strong>More people, not more hours.</strong> The gain comes from
+4-hour Pros: the roster needs <strong>40 people instead of 30</strong>.
+Capped at 30 people the gain is +0.7 pts; at 34 people it is +4.9 pts.
+That means hiring and onboarding cost, and lower earnings per person for
+part-time Pros, who must opt in.</li>
+<li><strong>The afternoon gets thinner.</strong> On-time between 14:00
+and 17:00 drops from 91% to 86%.</li>
+<li><strong>Forecast error.</strong> Peaks an hour later than forecast
+cut the gain to +5.0 pts; 20% more demand still gives +7.5 pts. Re-plan
+weekly.</li>
+<li><strong>Model optimism.</strong> The Erlang-B model over-predicts
+on-time visits by 24-40% and cannot separate close options; judge on the
+pilot.</li>
+</ul>
+<h2 id="launch-plan">Launch plan</h2>
+<p>One hub, 4 weeks, alternating old and new rosters weekly.
+<strong>Success:</strong> on-time +5 pts, conversion not lower.
+<strong>Stop:</strong> gain under 2 pts or Pro attrition rises.
+<strong>Open:</strong> how many Pros want 4-hour shifts? Does
+punctuality lift repeat bookings in real data?</p>
+</body></html>
